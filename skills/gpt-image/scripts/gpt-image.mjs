@@ -244,7 +244,7 @@ export async function run(argv, dependencies = {}) {
     if (!Array.isArray(payload?.data) || payload.data.length === 0) fail('Image API returned no images.');
     for (const item of payload.data) {
       const encoded = item?.b64_json;
-      if (typeof encoded !== 'string' || encoded.length === 0 || encoded.length % 4 !== 0 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) fail('Image API returned malformed base64 image data.');
+      if (typeof encoded !== 'string' || encoded.length === 0 || encoded.length % 4 !== 0) fail('Image API returned malformed base64 image data.');
       const bytes = Buffer.from(encoded, 'base64');
       if (bytes.toString('base64') !== encoded || imageType(bytes) !== options.format) fail('Image API returned invalid image data or an unexpected format.');
       files.push(await exclusiveFile(options.outputDir, options.format, bytes, id));
@@ -259,7 +259,7 @@ export async function run(argv, dependencies = {}) {
 }
 
 // Resolve linked installations too; fileURLToPath handles Windows drive letters.
-if (process.argv[1] && await realpath(process.argv[1]).catch(() => '') === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && await realpath(process.argv[1]).catch(() => '') === await realpath(fileURLToPath(import.meta.url)).catch(() => undefined)) {
   const result = await run(process.argv.slice(2));
   if (result.help) process.stdout.write(result.help);
   else (result.ok ? process.stdout : process.stderr).write(`${JSON.stringify(result, null, 2)}\n`);

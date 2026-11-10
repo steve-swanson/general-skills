@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, truncate } from 'node:fs/promises';
@@ -340,5 +342,24 @@ test('requested JPEG and WebP outputs retain their selected extensions and bytes
     assert.equal(result.ok, true);
     assert.equal(path.extname(result.files[0]), `.${format}`);
     assert.deepEqual(await readFile(result.files[0]), bytes);
+  }
+});
+
+
+test('large image responses save without regex stack exhaustion', async (t) => {
+  const f = await fixture(t);
+  const bytes = Buffer.alloc(6 * 1024 * 1024);
+  PNG.copy(bytes);
+  const result = await f.generate([], { fetch: async () => resultBody([{ b64_json: bytes.toString('base64') }]) });
+  assert.equal(result.ok, true);
+  assert.deepEqual(await readFile(result.files[0]), bytes);
+});
+
+test('Windows CLI accepts lowercase drive and path spelling', { skip: process.platform !== 'win32' }, () => {
+  const script = fileURLToPath(new URL('../skills/gpt-image/scripts/gpt-image.mjs', import.meta.url));
+  for (const spelling of [script, script.toLowerCase()]) {
+    const result = spawnSync(process.execPath, [spelling, '--help'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Usage:/);
   }
 });
