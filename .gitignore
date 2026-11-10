@@ -1,0 +1,17 @@
+# Generated images and metadata can contain private prompts.
+output/
+
+# Keep local credentials out of version control.
+.env
+.env.*
+!.env.example
+credentials.env
+*.pem
+*.key
+
+node_modules/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/

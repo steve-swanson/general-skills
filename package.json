@@ -1,0 +1,14 @@
+{
+  "name": "@steve-swanson/general-skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable agent skills and dependency-free local helpers",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
