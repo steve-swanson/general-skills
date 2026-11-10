@@ -10,7 +10,7 @@ Use the bundled Node helper at `scripts/gpt-image.mjs`. Resolve its path relativ
 ## Prepare and choose
 
 1. Identify whether the user wants a new image or an edit. For edits, inspect every source image with the available image viewer before choosing changes. If required inputs are missing, ask for those inputs.
-2. Preserve the user's exact requested text, names, and unchanged details. Build a concrete prompt describing subject, composition, style, text, and any edit constraints. Use a prompt file for multiline or shell-sensitive text so quoting cannot alter the request or execute content.
+2. Preserve the user's exact requested text, names, and unchanged details. Build a concrete prompt describing subject, composition, style, text, and any edit constraints. Write prompt files in an OS temporary directory, remove those task-created temporary files after use, and use a prompt file for multiline or shell-sensitive text so quoting cannot alter the request or execute content.
 3. Honor explicit model, version, and variant choices. Otherwise choose **Flare** for ordinary or fast work and **Sunburst** for demanding detail, exact text, layout, or precise edits. Default to version **2.6**; if the user asks for **2.5**, honor it with the same variant selection logic. These are workflow choices, not guarantees about output quality or speed.
 4. Read [model capabilities](references/model-capabilities.md) for exact supported settings and limitations before choosing nondefault options. Never substitute a model silently when it is unavailable.
 
@@ -36,6 +36,6 @@ Credential precedence is nonempty process `OPENAI_API_KEY`, then `--credentials-
 
 Inspect saved images using an image viewer before returning them. Check requested text, composition, transparency, and preservation of unchanged details. Report any visible discrepancy honestly. Do not automatically start additional paid attempts just because a result is imperfect; follow the user's requested scope.
 
-Return the saved image paths and a brief description, including the selected model when useful. Keep the metadata with the images for reproducibility: it includes the original prompt and may be private. Default repository output is gitignored; protect custom output directories too.
+Return the saved image paths and a brief description, including the selected model when useful. Keep the metadata with the images for reproducibility: it includes the original prompt and may be private. The bundled ignore rule covers only this repository. Output defaults to the current working directory, including when globally installed in another project, where it may be tracked. Before writing, verify the chosen output is ignored using `git check-ignore` in that project, or choose a protected location outside the project. Protect prompt files too.
 
 On a failure, report the safe error and any partial saved paths, retaining existing files. The helper retries only explicit 429 responses, at most twice, with a bounded delay. Do not independently retry ambiguous network errors, timeouts, or 5xx responses: the service may already have completed billable work. Never expose raw response bodies, headers, or credentials when diagnosing a failure.

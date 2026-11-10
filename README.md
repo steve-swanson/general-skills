@@ -33,7 +33,7 @@ The helper uses the first applicable source:
 2. The file supplied by `--credentials-file`, if specified.
 3. `~/.config/openai/credentials.env`, relative to the current user's home directory.
 
-Credential files contain an `OPENAI_API_KEY` assignment and are parsed as data, never executed. Configure the key locally; do not paste it into prompts, pass it on the command line, or commit credential files. The helper sends requests only to `https://api.openai.com` and rejects redirects.
+An explicit credentials file never falls back to the home file if missing or invalid. Credential files contain an `OPENAI_API_KEY` assignment and are parsed as data, never executed. Configure the key locally; do not paste it into prompts, pass it on the command line, or commit credential files. The helper sends requests only to `https://api.openai.com` and rejects redirects.
 
 ### CLI contract
 
@@ -58,7 +58,7 @@ An exact `--model` takes precedence, but conflicting explicit `--version` or `--
 
 ### Outputs and failure handling
 
-The helper saves images with unique filenames without overwriting existing files, plus JSON metadata containing the original prompt, model, settings, and optional usage. The default `output/` directory is gitignored because images and metadata may contain private material. If you choose a different output directory, protect it yourself before committing.
+The helper saves images with unique filenames without overwriting existing files, plus JSON metadata containing the original prompt, model, settings, and optional usage. The `output/` ignore rule applies only inside this repository. From an installed skill in another project, the default is relative to your current folder and may be tracked by Git. Before writing, check `git check-ignore output/gpt-image/metadata.json` in that project or choose a protected output location. Images, metadata, and prompt files may contain private material.
 
 Only explicit HTTP 429 responses are retried, at most twice with a bounded delay. Network errors, timeouts, and 5xx responses are not retried automatically because the service may already have performed billable work. The request deadline is five minutes including response-body reading. On failure, retain any reported partial output and inspect it before deciding whether to run again.
 
