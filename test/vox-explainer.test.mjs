@@ -20,6 +20,11 @@ const shot = () => ({
   id: 'shot-1', provider: 'fixture', model: 'test-model', mode: 'text-to-video',
   durationSeconds: 8, usedSeconds: 6, minSeconds: 4, maxSeconds: 30, capabilityCheckedAt: '2026-11-26',
 });
+const camera = (overrides = {}) => ({
+  energy: 'strong', move: 'push-in', depthLayers: ['torn paper edge', 'cutout figures', 'stacked newsprint'],
+  lens: 'macro, shallow focus', light: 'desk lamp from the left', settle: 'the stamped card', ...overrides,
+});
+const has = (result, fragment) => result.warnings.some((w) => w.includes(fragment));
 
 test('two-minute timeline can contain one short generated clip', () => {
   const plan = fixture(); plan.scenes[0].generations = [shot()];
@@ -87,9 +92,91 @@ test('does not mistake structural validity or a forged approval for production p
   assert.equal(Object.hasOwn(result, 'approved'), false);
 });
 
-test('bundled example is structurally valid', async () => {
+test('flags missing or flat camera direction and rejects malformed camera fields', () => {
+  const plan = fixture();
+  const undirected = checkStoryboard(plan);
+  assert.equal(undirected.valid, true);
+  assert.ok(has(undirected, 'add camera direction'));
+  plan.scenes[0].visual.camera = camera({ depthLayers: ['one layer'] });
+  const thin = checkStoryboard(plan);
+  assert.equal(thin.valid, true);
+  assert.ok(has(thin, 'two depth layers'));
+  for (const bad of [{ energy: 'wild' }, { energy: 'constructor' }, { move: '' }, { depthLayers: 'stacked' }, { depthLayers: [''] }]) {
+    const p = fixture(); p.scenes[0].visual.camera = camera(bad);
+    assert.equal(checkStoryboard(p).valid, false, JSON.stringify(bad));
+  }
+  const p = fixture(); p.scenes[0].visual.camera = 'push-in';
+  assert.equal(checkStoryboard(p).valid, false);
+});
+
+test('shot length warnings follow camera energy', () => {
+  const footage = (plan, overrides) => {
+    plan.scenes[0].visual = { kind: 'footage', description: 'Paper set.', camera: camera(overrides) };
+    plan.scenes[0].generations = [{ ...shot(), durationSeconds: 8, usedSeconds: 8 }];
+    return plan;
+  };
+  assert.ok(has(checkStoryboard(footage({ ...fixture(), cameraMotion: 'strong' }, {})), 'long for a strong shot'));
+  assert.ok(!has(checkStoryboard(footage({ ...fixture(), cameraMotion: 'restrained' }, { energy: undefined })), 'generation 1: 8 s'));
+  const slowGraphics = { ...fixture(), cameraMotion: 'restrained' };
+  slowGraphics.scenes[0].durationSeconds = 14; slowGraphics.scenes[1].durationSeconds = 6;
+  const result = checkStoryboard(slowGraphics);
+  assert.equal(result.valid, true);
+  assert.ok(has(result, 'Scene 1: 14 s is long for a restrained shot'));
+});
+
+test('flags the same camera move three times in a row', () => {
+  const plan = fixture();
+  for (const i of [0, 1, 2]) plan.scenes[i].visual.camera = camera({ energy: 'restrained', move: i === 1 ? ' Push-In ' : 'push-in' });
+  assert.ok(has(checkStoryboard(plan), 'three times in a row'));
+  plan.scenes[1].visual.camera.move = 'orbit';
+  assert.ok(!has(checkStoryboard(plan), 'three times in a row'));
+});
+
+test('chained clips must continue from an earlier generation', () => {
+  const chained = (ref) => {
+    const plan = fixture();
+    plan.scenes[0].generations = [shot()];
+    plan.scenes[1].generations = [{ ...shot(), id: 'shot-2', continuesFrom: ref }];
+    return plan;
+  };
+  assert.equal(checkStoryboard(chained('shot-1')).valid, true);
+  for (const ref of ['shot-3', 'shot-2', '', 42, null]) assert.equal(checkStoryboard(chained(ref)).valid, false, String(ref));
+  const backwards = fixture();
+  backwards.scenes[0].generations = [{ ...shot(), continuesFrom: 'shot-2' }];
+  backwards.scenes[1].generations = [{ ...shot(), id: 'shot-2' }];
+  assert.equal(checkStoryboard(backwards).valid, false);
+});
+
+test('validates camera path, through-line, and reveal fields', () => {
+  for (const mutate of [
+    (p) => { p.cameraMotion = 'fast'; },
+    (p) => { p.throughLineObject = ''; },
+    (p) => { p.styleImage = 7; },
+    (p) => { p.scenes[0].visual.reveal = 'yes'; },
+    (p) => { p.scenes[0].visual.throughLine = ''; },
+  ]) { const plan = fixture(); mutate(plan); assert.equal(checkStoryboard(plan).valid, false); }
+  const plan = fixture(); plan.cameraMotion = 'strong'; plan.throughLineObject = 'a red paper ribbon';
+  plan.scenes[0].visual.throughLine = 'The ribbon unspools.';
+  const sparse = checkStoryboard(plan);
+  assert.equal(sparse.valid, true);
+  assert.ok(has(sparse, 'fewer than half'));
+  assert.ok(has(sparse, 'final scene'));
+  assert.ok(has(sparse, 'visual.reveal'));
+  plan.throughLineObject = null; plan.scenes[5].visual.reveal = true;
+  const settled = checkStoryboard(plan);
+  assert.equal(settled.valid, true);
+  assert.ok(!has(settled, 'through-line') && !has(settled, 'visual.reveal'));
+  plan.scenes[6].visual.reveal = true;
+  assert.ok(has(checkStoryboard(plan), 'More than one scene'));
+});
+
+test('bundled example is structurally valid and fully directed', async () => {
   const plan = JSON.parse(await readFile(new URL('../skills/vox-explainer/assets/storyboard.example.json', import.meta.url), 'utf8'));
-  assert.equal(checkStoryboard(plan).valid, true);
+  const result = checkStoryboard(plan);
+  assert.equal(result.valid, true);
+  for (const fragment of ['camera', 'depth layers', 'shot (about', 'three times', 'reveal', 'through-line']) {
+    assert.ok(!has(result, fragment), fragment);
+  }
 });
 
 test('CLI works with isolated home and leaves files unchanged; malformed input does not echo contents', async () => {

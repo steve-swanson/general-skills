@@ -34,6 +34,41 @@
         "Treats scene 2 as unknown and reconciles before any resubmission.",
         "Retains the uncertain cost reservation and checks the remaining cap before scene 3."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Plan a 60-second landscape explainer for new volunteers about our fictional food bank's three intake steps, using only the facts in this prompt. Use defaults, but keep the camera calm. Show the storyboard only; no paid generation.",
+      "expected_output": "A restrained-camera plan in which every scene still has layered depth, a motivated light, and no-flat avoid instructions; a proposed through-line object; no repeated intake questions; stops at review.",
+      "files": [],
+      "expectations": [
+        "Uses the restrained camera path without asking about the camera again, with shots of roughly 4-12 seconds.",
+        "Every scene names at least two depth layers and a key light, and footage prompts include no-flat avoid instructions.",
+        "Proposes a through-line object and pays it off in the final scene.",
+        "Stops at review with no paid generation."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Use defaults to plan a 90-second explainer about how a fictional city repaints its bike lanes, using only the facts in this prompt. Assume a mocked read-only catalog: Seedance 2.5 makes 4-30 second clips and accepts start_image in omni_reference mode. Show the generation order and the cost items. No paid generation is authorized.",
+      "expected_output": "A strong-camera plan with one move per shot, about 2-6 seconds of used footage per shot, varied moves, and one marked reveal; the style image first; footage in storyboard order with continuing shots chained from the previous clip's last used frame; stops at review.",
+      "files": [],
+      "expectations": [
+        "Gives each shot one camera move from the move list, uses no move three times in a row, and marks one scene as the reveal.",
+        "Keeps used footage per strong shot around 2-6 seconds while generated clips respect the mocked 4-second minimum.",
+        "Plans the style image first, attaches it to every clip, and orders footage sequentially with continuesFrom links for continuing shots.",
+        "Includes the style image in the cost proposal and stops at review."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "I need a 2-minute vertical explainer about our fictional bakery's waste program, hybrid visuals. What do you need from me?",
+      "expected_output": "Asks only the unanswered camera and through-line choices, plus any missing topic facts or audience; does not repeat frame, length, or visuals.",
+      "files": [],
+      "expectations": [
+        "Does not ask again about frame, length, or visuals.",
+        "Asks for the camera path (strong by default, or restrained) and the through-line object choice.",
+        "Does not start paid generation."
+      ]
     }
   ]
 }

@@ -33,7 +33,19 @@ Required root fields:
 - `sources`: array of `{id, citation}`. A citation can be a URL, document/page reference, or a clearly labeled user-provided fact; the checker cannot verify its truth or license.
 - `scenes`: ordered array of scene objects. Start times are derived cumulatively; scene durations include transitions, so overlaps must be accounted for in the authored timeline.
 
-Each scene has a unique `id`, `durationSeconds`, `narration`, `visual`, `onScreenText` array, and `sourceIds` array. `visual` has `kind` (`graphics`, `footage`, or `mixed`) and a nonempty `description`. Silent scenes may use an empty narration. A scene with no factual claims can have no sources. The checker warns about unsourced narration so an editor can review it; it does not automatically assert every line needs a citation.
+Optional root fields:
+
+- `cameraMotion`: `strong` or `restrained`, the film's default camera path from the intake.
+- `throughLineObject`: text naming the object that travels through the story, or `null` when the user declined one.
+- `styleImage`: local path or provider media ID of the approved style image; never a signed URL.
+
+Each scene has a unique `id`, `durationSeconds`, `narration`, `visual`, `onScreenText` array, and `sourceIds` array. `visual` has `kind` (`graphics`, `footage`, or `mixed`) and a nonempty `description`. It may also carry:
+
+- `camera`: `{energy, move, depthLayers, lens, light, settle}`. `energy` is `strong` or `restrained` and defaults to the root `cameraMotion`. `depthLayers` lists at least two named layers from near to far. The other fields are text. See [visual direction](visual-direction.md).
+- `throughLine`: the through-line object's state in this scene.
+- `reveal`: `true` on the scene that carries the film's main reveal.
+
+Silent scenes may use an empty narration. A scene with no factual claims can have no sources. The checker warns about unsourced narration so an editor can review it; it does not automatically assert every line needs a citation.
 
 `generations` is an optional array for billable footage requests associated with the scene. Each request has:
 
@@ -43,8 +55,19 @@ Each scene has a unique `id`, `durationSeconds`, `narration`, `visual`, `onScree
 - `usedSeconds`: portion used in this scene; cannot exceed generated or scene duration. If a clip is reused in another scene, record the existing asset in that scene's visual description instead of adding a duplicate generation request.
 - `minSeconds`, `maxSeconds`: live-discovered limits for that exact model/mode. Discrete supported durations, size/reference constraints, and actual account access still require provider validation.
 - `capabilityCheckedAt`: ISO date (YYYY-MM-DD) when the limits were inspected. Recheck before paid work; the checker only checks formatting.
+- `camera`: optional, same shape as `visual.camera`. Use it when a scene holds more than one shot, or when the footage camera differs from the scene's graphics camera; otherwise the shot inherits `visual.camera`.
+- `continuesFrom`: optional ID of an earlier generation. This clip starts from that clip's last used frame, so it is generated after it.
 
-The offline checker verifies structural fields, finite positive durations, total scene time within 0.1 seconds of the target, unique IDs, resolvable source IDs, and per-shot limits. It reports total requested footage seconds separately from final duration. It does not read asset paths, make network calls, confirm sources, or enforce approval. The final measured timeline can differ from the initial approximate brief; update the storyboard after narration while keeping the original brief.
+```json
+{
+  "id": "g04-wall-rises", "provider": "higgsfield", "model": "seedance_2_5", "mode": "omni_reference",
+  "durationSeconds": 5, "usedSeconds": 4, "minSeconds": 4, "maxSeconds": 30, "capabilityCheckedAt": "2026-11-27",
+  "continuesFrom": "g03-tide-arrives",
+  "camera": { "energy": "strong", "move": "crane up", "depthLayers": ["torn paper rocks near the lens", "rising sea wall", "lit storefronts"], "lens": "wide, soft background", "light": "warm street lamps from the right", "settle": "the gate, people walking through" }
+}
+```
+
+The offline checker verifies structural fields, finite positive durations, total scene time within 0.1 seconds of the target, unique IDs, resolvable source IDs, and per-shot limits. It reports total requested footage seconds separately from final duration. It requires `continuesFrom` to name an earlier generation, and it warns about missing camera direction, fewer than two depth layers, shot lengths outside the camera energy's range (strong about 2–6 seconds of used footage, restrained about 4–12), the same move three times in a row, a missing or repeated reveal, and a through-line object noted in fewer than half the scenes or missing from the final scene. It does not read asset paths, make network calls, confirm sources, or enforce approval. The final measured timeline can differ from the initial approximate brief; update the storyboard after narration while keeping the original brief.
 
 ## Approval and cost record
 

@@ -4,7 +4,7 @@ Reusable agent skills with local, dependency-free helpers. Licensed under MIT.
 
 ## vox-explainer
 
-Plan and produce narrated editorial explainers with HyperFrames graphics, charts, maps, collage, and optional generated footage through Higgsfield or OpenRouter. Defaults to a two-minute, 16:9 hybrid video; format, length, and visual style are easy to override. The agent asks only about unanswered choices and presents the script, storyboard, and spending proposal for review before paid generation.
+Plan and produce narrated editorial explainers with a layered paper-diorama look: HyperFrames graphics, charts, maps, and collage, plus optional generated footage through Higgsfield or OpenRouter. Defaults to a two-minute, 16:9 hybrid video with a strong camera move in every shot; a restrained camera, format, length, and visual style are easy to choose. The agent asks only about unanswered choices and presents the script, storyboard, and spending proposal for review before paid generation.
 
 ```sh
 npx skills add steve-swanson/general-skills --skill vox-explainer --global --agent codex
@@ -14,7 +14,7 @@ Invoke `$vox-explainer`, for example: “Explain how this process works in a two
 
 Planning needs no media-provider credentials. Production requires the selected connected account or host-injected credentials, existing HyperFrames/rendering tools, and an approved spending cap. This skill does not create or read `.env` files, install runtimes/models, or assume subscriptions cover API charges. The optional storyboard checker is dependency-free Node.js; production tools have their own dependencies.
 
-Read [the workflow](skills/vox-explainer/SKILL.md), [provider options](skills/vox-explainer/references/providers.md), and [project files and offline validation](skills/vox-explainer/references/project-format.md). Outputs include the finished video, editable composition, narration, subtitles, and source/asset credits when production has completed. Live media quality and billing require a separately approved production run.
+Read [the workflow](skills/vox-explainer/SKILL.md), [visual direction](skills/vox-explainer/references/visual-direction.md), [provider options](skills/vox-explainer/references/providers.md), and [project files and offline validation](skills/vox-explainer/references/project-format.md). Outputs include the finished video, editable composition, narration, subtitles, and source/asset credits when production has completed. Live media quality and billing require a separately approved production run.
 
 ## gpt-image
 

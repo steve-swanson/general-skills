@@ -24,6 +24,7 @@ test('local documentation links resolve within the package', async () => {
     'README.md', 'skills/gpt-image/SKILL.md', 'skills/vox-explainer/SKILL.md',
     'skills/vox-explainer/references/providers.md', 'skills/vox-explainer/references/production.md',
     'skills/vox-explainer/references/project-format.md', 'skills/vox-explainer/references/sources.md',
+    'skills/vox-explainer/references/visual-direction.md',
   ]) {
     const source = new URL(path, root);
     const markdown = await read(path);

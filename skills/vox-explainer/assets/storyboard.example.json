@@ -4,29 +4,73 @@
   "aspectRatio": "16:9",
   "targetDurationSeconds": 30,
   "visualMode": "hybrid",
+  "cameraMotion": "strong",
+  "throughLineObject": "a folded paper question card",
   "sources": [],
   "scenes": [
     {
-      "id": "opening",
-      "durationSeconds": 8,
-      "narration": "We begin with one question, then choose the clearest way to explain it.",
-      "visual": { "kind": "graphics", "description": "Paper question card opens into a simple three-part outline." },
+      "id": "question",
+      "durationSeconds": 6,
+      "narration": "Every explainer starts with one question.",
+      "visual": {
+        "kind": "graphics",
+        "description": "A folded paper question card stands on a desk of stacked paper; the camera dives through a tear in its front fold.",
+        "camera": { "energy": "strong", "move": "dive through a layer", "depthLayers": ["torn card edge near the lens", "question card", "stacked paper desk"], "lens": "macro, shallow focus", "light": "warm desk lamp from the left", "settle": "the question mark, sharp and centered" },
+        "throughLine": "The question card appears, folded shut."
+      },
       "onScreenText": ["One clear question"],
       "sourceIds": []
     },
     {
-      "id": "evidence",
-      "durationSeconds": 12,
-      "narration": "A diagram can carry the explanation. A short visual scene can help us imagine it. Both belong to the same story.",
-      "visual": { "kind": "mixed", "description": "Hold a local storyboard placeholder for a possible six-second paper-collage shot, then reveal an editable diagram. No generation request until scoped and approved." },
+      "id": "outline",
+      "durationSeconds": 6,
+      "narration": "Then we choose the clearest way to explain it.",
+      "visual": {
+        "kind": "graphics",
+        "description": "The card unfolds into three outline cards standing at different depths.",
+        "camera": { "energy": "strong", "move": "orbit a quarter turn", "depthLayers": ["first outline card", "second and third cards", "backdrop of pinned paper notes"], "lens": "normal, medium focus falloff", "light": "warm desk lamp from the left", "settle": "all three cards on one diagonal" },
+        "throughLine": "The question card unfolds into the outline."
+      },
+      "onScreenText": ["Hook", "Explain", "Payoff"],
+      "sourceIds": []
+    },
+    {
+      "id": "diagram",
+      "durationSeconds": 6,
+      "narration": "A diagram can carry the explanation.",
+      "visual": {
+        "kind": "graphics",
+        "description": "An editable diagram built from raised card strips; exact labels sit on paper tags in the set's perspective.",
+        "camera": { "energy": "strong", "move": "low slide", "depthLayers": ["out-of-focus card strip near the lens", "diagram tags", "map sheet far behind"], "lens": "macro, shallow focus", "light": "warm desk lamp from the left", "settle": "focus racks to the main label tag" },
+        "throughLine": "The question card is pinned as the diagram's title tag."
+      },
       "onScreenText": ["Choose visuals that explain"],
       "sourceIds": []
     },
     {
-      "id": "ending",
-      "durationSeconds": 10,
-      "narration": "Before production, we review the words, the planned scenes, and the cost. Then we build the film around the narration.",
-      "visual": { "kind": "graphics", "description": "Script, storyboard, and budget cards align into a single timeline." },
+      "id": "imagine",
+      "durationSeconds": 6,
+      "narration": "A short scene can help us imagine it.",
+      "visual": {
+        "kind": "mixed",
+        "description": "Local placeholder for a possible paper-diorama shot: the camera cranes up from the desk to reveal the whole paper set. No generation request until scoped and approved.",
+        "camera": { "energy": "strong", "move": "crane up", "depthLayers": ["desk edge near the lens", "paper town", "layered paper hills"], "lens": "wide, soft background", "light": "warm desk lamp from the left", "settle": "the full set from above" },
+        "throughLine": "The question card sits at the center of the paper town.",
+        "reveal": true
+      },
+      "onScreenText": [],
+      "sourceIds": []
+    },
+    {
+      "id": "review",
+      "durationSeconds": 6,
+      "narration": "Before production, we review the words, the scenes, and the cost.",
+      "visual": {
+        "kind": "graphics",
+        "description": "Script, storyboard, and budget cards slide into one paper timeline.",
+        "camera": { "energy": "strong", "move": "pull-back reveal", "depthLayers": ["budget card near the lens", "script and storyboard cards", "paper timeline strip"], "lens": "normal, medium focus falloff", "light": "warm desk lamp from the left", "settle": "the whole timeline" },
+        "throughLine": "The question card is stamped as answered at the end of the timeline."
+      },
       "onScreenText": ["Review before production"],
       "sourceIds": []
     }

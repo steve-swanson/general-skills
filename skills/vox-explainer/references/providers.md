@@ -25,8 +25,19 @@ Catalog observations from this check:
 | --- | --- | --- |
 | Seedance 2.5 | `seedance_2_5` | Whole-number duration 4-30 seconds for generation. Edit/extension/draft-finalization modes have different semantics. Explicitly set supported aspect and resolution. Native audio defaults on; disable it for clips under separate narration when the mode supports that. |
 | Gemini Omni Flash 1.2 | `gemini_omni_flash_1_2` | 3-15 seconds for text or one first frame; 3-10 seconds for references or first-and-last frames. Extension adds 3-10 seconds. Edit uses the source length. Observed aspects: 16:9 and 9:16. |
+| Cinema Studio 4.0 | `cinematic_studio_video_4_0` | Observed 2026-11-27: whole-number duration 4-30 seconds with the same modes as Seedance 2.5. Optional creative-control IDs for era, camera body, lens, aperture, pacing, genre, lighting (preset, saved, or custom rig), and color palette; discover valid IDs before use. |
 
 A 60-second film is a sequence of shots; it is not a 60-second request to a model capped at 30 seconds. Choose shot lengths from the storyboard and measured narration, then satisfy each model's limits. A different aspect ratio may need a fresh layout, not a blind center crop.
+
+### Camera and continuity
+
+Observed 2026-11-27; recheck the live schema before use. See [visual direction](visual-direction.md) for how shots use these options.
+
+- Seedance 2.5 accepts `start_image` and `end_image` only in `omni_reference` mode, with up to 30 images across `image_references`, `start_image`, and `end_image`. Put the style image in `image_references` and a chained shot's first frame in `start_image`.
+- `video_extension` with `extension_mode: forward` continues an existing clip when one continuous move must outlast a single request.
+- Use Cinema Studio 4.0 for a hero shot that needs a specific lens, aperture, or lighting rig.
+- Higgsfield 3D Jutsu (the `scene_builder_3d_*` tools) is an optional hosted Blender scene. Building and rendering a blockout spends no credits; generating video from a render does. Use it only when a shot needs an exact camera path or repeated views of one set, and include it in the plan.
+- Generated sound effects such as whooshes and impacts can be kept when deliberately chosen: prompt for effects only, with no speech or music, and mix them under the narration. Higgsfield also offers a video sound-design workflow.
 
 Gemini Omni is an alternative generative-video route, not a mandatory Google subscription. When the selected model is already accessible through Higgsfield or OpenRouter, use that existing route. A specific user request for Seedance or Omni overrides a generic default; unavailable choices must be reported, not silently replaced.
 

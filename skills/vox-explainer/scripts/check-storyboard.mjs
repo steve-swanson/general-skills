@@ -9,6 +9,33 @@ const text = (value) => typeof value === 'string' && value.trim().length > 0;
 const positive = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
 const round = (value) => Math.round(value * 1000) / 1000;
 
+const CAMERA_ENERGIES = ['strong', 'restrained'];
+// Guidance ranges for used seconds per shot; reported as warnings, not errors.
+const SHOT_SECONDS = { strong: [2, 6], restrained: [4, 12] };
+const CAMERA_TEXT_FIELDS = ['move', 'lens', 'light', 'settle'];
+
+function checkCamera(camera, label, errors, warnings) {
+  if (!object(camera)) {
+    errors.push(`${label} camera must be an object.`);
+    return null;
+  }
+  if (camera.energy !== undefined && !CAMERA_ENERGIES.includes(camera.energy)) {
+    errors.push(`${label} camera.energy must be strong or restrained.`);
+  }
+  for (const key of CAMERA_TEXT_FIELDS) {
+    if (camera[key] !== undefined && !text(camera[key])) errors.push(`${label} camera.${key} must be nonempty text.`);
+  }
+  const layers = camera.depthLayers;
+  if (layers !== undefined && !(Array.isArray(layers) && layers.every(text))) {
+    errors.push(`${label} camera.depthLayers must be an array of nonempty strings.`);
+  } else if (!Array.isArray(layers) || layers.length < 2) {
+    warnings.push(`${label}: name at least two depth layers; unnamed depth tends to render flat.`);
+  }
+  const missing = CAMERA_TEXT_FIELDS.filter((key) => camera[key] === undefined);
+  if (missing.length > 0) warnings.push(`${label}: camera direction is missing ${missing.join(', ')}.`);
+  return camera;
+}
+
 export function checkStoryboard(plan) {
   const errors = [];
   const warnings = [];
@@ -19,6 +46,10 @@ export function checkStoryboard(plan) {
   require(['16:9', '9:16'].includes(plan.aspectRatio), 'aspectRatio must be 16:9 or 9:16.');
   require(positive(plan.targetDurationSeconds), 'targetDurationSeconds must be a positive finite number.');
   require(['hybrid', 'graphics', 'generated'].includes(plan.visualMode), 'visualMode must be hybrid, graphics, or generated.');
+  require(plan.cameraMotion === undefined || CAMERA_ENERGIES.includes(plan.cameraMotion), 'cameraMotion must be strong or restrained when present.');
+  require(plan.throughLineObject === undefined || plan.throughLineObject === null || text(plan.throughLineObject), 'throughLineObject must be nonempty text or null when present.');
+  require(plan.styleImage === undefined || text(plan.styleImage), 'styleImage must be nonempty text when present.');
+  if (plan.cameraMotion === undefined) warnings.push('Set cameraMotion (strong or restrained) so shot pacing can be checked.');
   require(Array.isArray(plan.sources), 'sources must be an array.');
   const sourceIds = new Set();
   for (const [index, source] of (Array.isArray(plan.sources) ? plan.sources : []).entries()) {
@@ -31,9 +62,12 @@ export function checkStoryboard(plan) {
   require(Array.isArray(plan.scenes) && plan.scenes.length > 0, 'scenes must be a nonempty array.');
   const sceneIds = new Set();
   const generationIds = new Set();
+  const shots = [];
   let plannedSeconds = 0;
   let generatedSeconds = 0;
   let generationCount = 0;
+  let revealCount = 0;
+  let throughLineScenes = 0;
   for (const [index, scene] of (Array.isArray(plan.scenes) ? plan.scenes : []).entries()) {
     const label = `Scene ${index + 1}`;
     if (!object(scene)) { errors.push(`${label} must be an object.`); continue; }
@@ -52,13 +86,26 @@ export function checkStoryboard(plan) {
     if (text(scene.narration) && Array.isArray(scene.sourceIds) && scene.sourceIds.length === 0) {
       warnings.push(`${label}: review unsourced narration; cite factual claims or label illustrative language.`);
     }
+    const visual = object(scene.visual) ? scene.visual : null;
+    const sceneCamera = visual && visual.camera !== undefined ? checkCamera(visual.camera, label, errors, warnings) : null;
+    if (visual) {
+      if (visual.throughLine !== undefined && !text(visual.throughLine)) errors.push(`${label} visual.throughLine must be nonempty text when present.`);
+      else if (text(visual.throughLine)) throughLineScenes += 1;
+      if (visual.reveal !== undefined && typeof visual.reveal !== 'boolean') errors.push(`${label} visual.reveal must be true or false.`);
+      else if (visual.reveal === true) revealCount += 1;
+    }
     require(scene.generations === undefined || Array.isArray(scene.generations), `${label} generations must be an array when present.`);
-    for (const [shotIndex, shot] of (Array.isArray(scene.generations) ? scene.generations : []).entries()) {
+    const generations = Array.isArray(scene.generations) ? scene.generations : [];
+    let everyShotDirected = generations.length > 0;
+    for (const [shotIndex, shot] of generations.entries()) {
       const shotLabel = `${label}, generation ${shotIndex + 1}`;
-      if (!object(shot)) { errors.push(`${shotLabel} must be an object.`); continue; }
+      if (!object(shot)) { errors.push(`${shotLabel} must be an object.`); everyShotDirected = false; continue; }
       generationCount += 1;
       require(text(shot.id), `${shotLabel} needs an id.`);
       require(!generationIds.has(shot.id), `${shotLabel} has a duplicate id.`);
+      if (shot.continuesFrom !== undefined) {
+        require(text(shot.continuesFrom) && generationIds.has(shot.continuesFrom), `${shotLabel} continuesFrom must name an earlier generation id.`);
+      }
       if (text(shot.id)) generationIds.add(shot.id);
       for (const key of ['provider', 'model', 'mode']) require(text(shot[key]), `${shotLabel} needs ${key}.`);
       for (const key of ['durationSeconds', 'usedSeconds', 'minSeconds', 'maxSeconds']) require(positive(shot[key]), `${shotLabel} ${key} must be positive and finite.`);
@@ -69,7 +116,39 @@ export function checkStoryboard(plan) {
       const date = shot.capabilityCheckedAt;
       const parsed = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
       require(Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0, 10) === date, `${shotLabel} needs a valid capabilityCheckedAt date (YYYY-MM-DD).`);
+      const shotCamera = shot.camera !== undefined ? checkCamera(shot.camera, shotLabel, errors, warnings) : null;
+      if (!shotCamera) everyShotDirected = false;
+      const camera = shotCamera ?? sceneCamera;
+      shots.push({ label: shotLabel, energy: camera?.energy ?? plan.cameraMotion, seconds: shot.usedSeconds, move: camera?.move });
     }
+    if (generations.length === 0) {
+      shots.push({ label, energy: sceneCamera?.energy ?? plan.cameraMotion, seconds: scene.durationSeconds, move: sceneCamera?.move });
+    }
+    if (visual && visual.camera === undefined && !(visual.kind === 'footage' && everyShotDirected)) {
+      warnings.push(`${label}: add camera direction (move, depth layers, lens, light, settle).`);
+    }
+  }
+  let previousMove = null;
+  let repeats = 0;
+  for (const shot of shots) {
+    const range = CAMERA_ENERGIES.includes(shot.energy) ? SHOT_SECONDS[shot.energy] : null;
+    if (range && positive(shot.seconds)) {
+      const [min, max] = range;
+      if (shot.seconds > max) warnings.push(`${shot.label}: ${round(shot.seconds)} s is long for a ${shot.energy} shot (about ${min}-${max} s); split it into more shots or camera beats.`);
+      else if (shot.seconds < min) warnings.push(`${shot.label}: ${round(shot.seconds)} s is short for a ${shot.energy} shot (about ${min}-${max} s).`);
+    }
+    const move = text(shot.move) ? shot.move.trim().toLowerCase() : null;
+    repeats = move === null ? 0 : move === previousMove ? repeats + 1 : 1;
+    previousMove = move;
+    if (repeats === 3) warnings.push(`${shot.label}: the camera move "${shot.move.trim()}" is used three times in a row; vary it.`);
+  }
+  const sceneTotal = Array.isArray(plan.scenes) ? plan.scenes.length : 0;
+  if (sceneTotal > 0 && revealCount === 0) warnings.push('No scene is marked visual.reveal: true; plan one main reveal shot.');
+  if (revealCount > 1) warnings.push('More than one scene is marked visual.reveal: true; keep one main reveal.');
+  if (text(plan.throughLineObject) && sceneTotal > 0) {
+    if (throughLineScenes < Math.ceil(sceneTotal / 2)) warnings.push('The through-line object is noted in fewer than half the scenes; describe its state in visual.throughLine.');
+    const last = plan.scenes[sceneTotal - 1];
+    if (!(object(last) && object(last.visual) && text(last.visual.throughLine))) warnings.push('The final scene should pay off the through-line object in visual.throughLine.');
   }
   require(Number.isFinite(plannedSeconds) && positive(plan.targetDurationSeconds) && Math.abs(plannedSeconds - plan.targetDurationSeconds) <= 0.100000001, 'Scene durations must sum to targetDurationSeconds within 0.1 seconds.');
   require(Number.isFinite(generatedSeconds), 'Total generated duration must be finite.');
@@ -89,7 +168,7 @@ export function checkStoryboard(plan) {
 
 export async function main(args = process.argv.slice(2)) {
   if (args.length === 1 && args[0] === '--help') {
-    console.log('Usage: node check-storyboard.mjs <storyboard.json>\nOffline structure/timing check. No credentials, network, writes, or spending approval.');
+    console.log('Usage: node check-storyboard.mjs <storyboard.json>\nOffline structure/timing/camera check. No credentials, network, writes, or spending approval.');
     return 0;
   }
   if (args.length !== 1 || args[0].startsWith('--')) {
