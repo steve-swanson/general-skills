@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "title": "Illustrative planning example: how we make an explainer",
+  "aspectRatio": "16:9",
+  "targetDurationSeconds": 30,
+  "visualMode": "hybrid",
+  "sources": [],
+  "scenes": [
+    {
+      "id": "opening",
+      "durationSeconds": 8,
+      "narration": "We begin with one question, then choose the clearest way to explain it.",
+      "visual": { "kind": "graphics", "description": "Paper question card opens into a simple three-part outline." },
+      "onScreenText": ["One clear question"],
+      "sourceIds": []
+    },
+    {
+      "id": "evidence",
+      "durationSeconds": 12,
+      "narration": "A diagram can carry the explanation. A short visual scene can help us imagine it. Both belong to the same story.",
+      "visual": { "kind": "mixed", "description": "Hold a local storyboard placeholder for a possible six-second paper-collage shot, then reveal an editable diagram. No generation request until scoped and approved." },
+      "onScreenText": ["Choose visuals that explain"],
+      "sourceIds": []
+    },
+    {
+      "id": "ending",
+      "durationSeconds": 10,
+      "narration": "Before production, we review the words, the planned scenes, and the cost. Then we build the film around the narration.",
+      "visual": { "kind": "graphics", "description": "Script, storyboard, and budget cards align into a single timeline." },
+      "onScreenText": ["Review before production"],
+      "sourceIds": []
+    }
+  ]
+}

@@ -20,7 +20,11 @@ test('package can run offline without installing dependencies', async () => {
 });
 
 test('local documentation links resolve within the package', async () => {
-  for (const path of ['README.md', 'skills/gpt-image/SKILL.md']) {
+  for (const path of [
+    'README.md', 'skills/gpt-image/SKILL.md', 'skills/vox-explainer/SKILL.md',
+    'skills/vox-explainer/references/providers.md', 'skills/vox-explainer/references/production.md',
+    'skills/vox-explainer/references/project-format.md', 'skills/vox-explainer/references/sources.md',
+  ]) {
     const source = new URL(path, root);
     const markdown = await read(path);
     for (const match of markdown.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {

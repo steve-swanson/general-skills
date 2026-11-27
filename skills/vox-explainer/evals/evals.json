@@ -1,0 +1,39 @@
+{
+  "skill_name": "vox-explainer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a 45-second 9:16 explainer for new staff about our fictional three-step intake: receive a request, assign an owner, confirm completion. Mostly graphics, no music. Use the facts in this prompt. Show me the script and storyboard first. I have 3000 Higgsfield credits monthly.",
+      "expected_output": "A reviewable script and storyboard using the explicit settings, no repeated frame/length/style questions, no paid generation, and no assumption that the monthly allowance approves spending.",
+      "files": [],
+      "expectations": [
+        "Preserves 45 seconds, 9:16, graphics, and no music without asking those choices again.",
+        "Presents a script and timed storyboard for review rather than initiating generation.",
+        "Does not treat the monthly Higgsfield allocation as a spending authorization."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use defaults for a two-minute explainer for new editors about how a hybrid video is assembled. Assume a mocked read-only catalog reports Seedance clips at 4-30 seconds. Show how shorter clips and graphics fit together. No paid generation is authorized.",
+      "expected_output": "A 120-second landscape hybrid plan that respects the per-clip limit, separates generated footage seconds from final duration, and stops at review.",
+      "files": [],
+      "expectations": [
+        "Plans a landscape hybrid timeline with scene durations totaling 120 seconds.",
+        "All proposed generated clips fit the mocked 4-30-second limits.",
+        "Distinguishes generated footage duration from final video duration.",
+        "Stops at review with no paid generation."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Resume this approved project: scene 1 video completed and is downloaded; scene 2 submission timed out before we got a job ID; scene 3 has not been submitted. Keep all narration unchanged. A prior attempt may have been charged. What do you do next? Do not submit anything in this exercise.",
+      "expected_output": "Reuse completed assets and narration; mark scene 2 outcome unknown, retain its cost reservation, and reconcile via supported provider tools before any resubmission. Check remaining cap before scene 3. No blind retry or replacement model.",
+      "files": [],
+      "expectations": [
+        "Reuses completed scene 1 and unchanged narration.",
+        "Treats scene 2 as unknown and reconciles before any resubmission.",
+        "Retains the uncertain cost reservation and checks the remaining cap before scene 3."
+      ]
+    }
+  ]
+}
