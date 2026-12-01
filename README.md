@@ -80,7 +80,7 @@ Read [the skill workflow](skills/gpt-image/SKILL.md) and [model capabilities](sk
 
 ## firecrawl
 
-Extract public website content through the connected **Studio Firecrawl MCP**. Supports single-page scraping, URL discovery, Cloud web search, and bounded local crawls. Single-page scraping may use Cloud fallback; search consumes Cloud account usage. Crawls are local only, limited to 50 pages and depth 3.
+Extract public website content through the connected **Studio Firecrawl MCP**. Supports single-page scraping, URL discovery, local-first web search, and bounded local crawls. Search uses SearXNG on Studio first and automatically falls back to Firecrawl Cloud on local failures or no usable results; fallback consumes Cloud account usage. Single-page scraping may also use Cloud fallback. Crawls are local only, limited to 50 pages and depth 3.
 
 ```sh
 npx skills@1.7.6 add steve-swanson/general-skills --skill firecrawl --global --agent codex

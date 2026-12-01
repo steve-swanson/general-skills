@@ -1,6 +1,6 @@
 ---
 name: firecrawl
-description: Scrape public pages, discover site URLs, search the web, or crawl multiple pages using the Studio Firecrawl MCP. Use for website content extraction and research through the connected local Firecrawl service.
+description: Scrape public pages, discover site URLs, search the web with local-first search and Firecrawl Cloud fallback, or crawl multiple pages using the Studio Firecrawl MCP. Use for website content extraction and research through the connected local Firecrawl service.
 ---
 
 # Firecrawl
@@ -13,11 +13,13 @@ Use the connected Studio Firecrawl MCP. Discover tools by the `firecrawl_` names
 | --- | --- | --- |
 | One public page | `firecrawl_scrape(url, formats?, only_main_content?)` | Defaults to markdown; supports `markdown`, `html`, `rawHtml`, `links`. May retry through Cloud. |
 | Find relevant URLs on a site | `firecrawl_map(url, limit?, search?)` | Uses local sitemaps and start page; up to 500 URLs. `search` filters discovery. |
-| Web search | `firecrawl_search(query, limit?)` | Cloud only; maximum 10 results; consumes account usage. |
+| Web search | `firecrawl_search(query, limit?)` | Local SearXNG on Studio first; errors or no usable results automatically fall back to Firecrawl Cloud and consume account usage. Maximum 10 results, returned in `data.web`. |
 | Several pages from one site | `firecrawl_crawl(url, limit?, max_depth?)` | Local only; maximum 50 pages and depth 3; returns a job ID. |
 | Diagnose availability | `firecrawl_health()` | Checks the local engine and fallback configuration. |
 
-Prefer scrape for known pages and map followed by selected scrapes when only a few relevant pages are needed. Set explicit crawl limits appropriate to the requested scope rather than automatically using the maximum. Do not assume Cloud search or automatic scrape fallback is free or local. If the user requires local-only processing, scrape's automatic Cloud fallback cannot guarantee that requirement; resolve the constraint before sending content through it.
+Prefer scrape for known pages and map followed by selected scrapes when only a few relevant pages are needed. Set explicit crawl limits appropriate to the requested scope rather than automatically using the maximum. Search runs on Studio via SearXNG against public search engines first. If the local backend fails, returns an invalid response, or returns no usable results, the service makes one Firecrawl Cloud fallback attempt. Invalid client input and authentication failures do not trigger fallback. If Cloud also fails, report the error instead of treating it as a successful search.
+
+Check the returned source/provider and fallback metadata to distinguish local results from Cloud results. Cloud fallback consumes account usage. Do not assume search or automatic scrape fallback is free or entirely local. If the user requires local-only processing, neither tool's automatic Cloud fallback can guarantee that requirement; resolve the constraint before calling it. Map and crawl remain local-only.
 
 ## Run and collect
 
