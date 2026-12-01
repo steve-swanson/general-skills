@@ -78,6 +78,26 @@ Only explicit HTTP 429 responses are retried, at most twice with a bounded delay
 
 Read [the skill workflow](skills/gpt-image/SKILL.md) and [model capabilities](skills/gpt-image/references/model-capabilities.md) for model selection and image inspection guidance.
 
+## firecrawl
+
+Extract public website content through the connected **Studio Firecrawl MCP**. Supports single-page scraping, URL discovery, Cloud web search, and bounded local crawls. Single-page scraping may use Cloud fallback; search consumes Cloud account usage. Crawls are local only, limited to 50 pages and depth 3.
+
+```sh
+npx skills@1.7.6 add steve-swanson/general-skills --skill firecrawl --global --agent codex
+```
+
+Invoke `$firecrawl`, for example: “Find the product documentation pages on this website and extract the installation instructions.” Requires the existing MCP connection; installing the skill does not install or configure the service. Read [the workflow](skills/firecrawl/SKILL.md) for operation selection, provider provenance, and crawl cleanup.
+
+## kandinsky-imagesr
+
+Upscale or restore existing images through the connected **Washburne Kandinsky ImageSR MCP**. Accepts local PNG/JPEG/WebP files up to 10 MiB, scales 1/2/4, and creativity 0–8. Results are PNGs, limited to 16,777,216 pixels. Images are uploaded to Washburne for processing.
+
+```sh
+npx skills@1.7.6 add steve-swanson/general-skills --skill kandinsky-imagesr --global --agent codex
+```
+
+Invoke `$kandinsky-imagesr`, for example: “Upscale this image 2× with low creativity and save a new PNG.” Requires the existing MCP connection; installing the skill does not install models or configure the service. Read [the workflow](skills/kandinsky-imagesr/SKILL.md) for input checks, job polling, download, cleanup, and visual inspection.
+
 ## Development
 
 No dependency installation is needed:

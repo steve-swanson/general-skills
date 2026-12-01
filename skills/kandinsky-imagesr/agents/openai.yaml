@@ -1,0 +1,6 @@
+interface:
+  display_name: "Kandinsky ImageSR"
+  short_description: "Upscale and restore images with Washburne ImageSR"
+  default_prompt: "Use $kandinsky-imagesr to upscale this image and save the result as a new PNG."
+policy:
+  allow_implicit_invocation: true
