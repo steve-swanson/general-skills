@@ -1,0 +1,3 @@
+# Tested library versions; the Python interpreter is not pinned.
+mcp==2.3.0
+httpx==0.29.0

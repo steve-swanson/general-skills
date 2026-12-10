@@ -1,6 +1,6 @@
 # General Skills
 
-Reusable agent skills with local, dependency-free helpers. Licensed under MIT.
+Reusable agent skills with bundled local helpers. The image and storyboard helpers are dependency-free; the optional Firecrawl MCP adapter uses Python libraries. Licensed under MIT.
 
 ## vox-explainer
 
@@ -86,7 +86,7 @@ Extract public website content through the connected **Studio Firecrawl MCP**. S
 npx skills@1.7.6 add steve-swanson/general-skills --skill firecrawl --global --agent codex
 ```
 
-Invoke `$firecrawl`, for example: “Find the product documentation pages on this website and extract the installation instructions.” Requires the existing MCP connection; installing the skill does not install or configure the service. Read [the workflow](skills/firecrawl/SKILL.md) for operation selection, provider provenance, and crawl cleanup.
+Invoke `$firecrawl`, for example: “Find the product documentation pages on this website and extract the installation instructions.” Requires the existing Studio service and an MCP connection. The skill includes a portable Python stdio adapter, tested library requirements, and a health-only verifier; installing the skill alone does not install dependencies or register the connection. Use the newest Python 3 already installed, with no pinned interpreter release. Read [MCP setup and verification](skills/firecrawl/references/setup.md) when configuring a client, and [the workflow](skills/firecrawl/SKILL.md) for operation selection, provider provenance, and crawl cleanup.
 
 ## kandinsky-imagesr
 
@@ -107,3 +107,11 @@ npm test
 ```
 
 Tests use local fixtures and injected API mocks, with temporary test homes. They must not read real credentials or call the paid API. CI runs the suite on Windows, macOS, and Linux with Node 22.20.0 and Node 24. Real model access and visual output quality require separate, explicitly authorized testing.
+
+The optional Firecrawl adapter has Python dependencies, installed separately as described in its [setup guide](skills/firecrawl/references/setup.md). Run its offline tests with that environment's Python:
+
+```sh
+python -m unittest discover -s test -p 'firecrawl_adapter_test.py' -v
+```
+
+These tests use synthetic credentials and mocked HTTP responses; the bundled `verify.py` is the separate, explicit live health check.

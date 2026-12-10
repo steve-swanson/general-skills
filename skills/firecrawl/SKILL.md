@@ -5,7 +5,7 @@ description: Scrape public pages, discover site URLs, search the web with local-
 
 # Firecrawl
 
-Use the connected Studio Firecrawl MCP. Discover tools by the `firecrawl_` names below; harness prefixes can vary (currently `mcp__local_studio_firecrawl__`). Inspect the current tool schemas before calling them. This skill assumes the MCP is already configured; if unavailable, report the missing connection without reading credentials or changing configuration.
+Use the connected Studio Firecrawl MCP. Discover tools by the `firecrawl_` names below; harness prefixes can vary (currently `mcp__local_studio_firecrawl__`). Inspect the current tool schemas before calling them. For ordinary extraction/research, use the existing connection; if unavailable, report the missing connection without reading credentials or changing configuration. When asked to install, update or diagnose the connection, follow [MCP setup and verification](references/setup.md). The bundled adapter provides the versioned stdio bridge; installing the skill alone does not register an MCP connection.
 
 ## Choose the operation
 

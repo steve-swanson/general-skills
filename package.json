@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reusable agent skills and dependency-free local helpers",
+  "description": "Reusable agent skills and bundled local helpers",
   "license": "MIT",
   "engines": {
     "node": ">=22.20.0"
