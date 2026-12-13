@@ -78,6 +78,29 @@ Only explicit HTTP 429 responses are retried, at most twice with a bounded delay
 
 Read [the skill workflow](skills/gpt-image/SKILL.md) and [model capabilities](skills/gpt-image/references/model-capabilities.md) for model selection and image inspection guidance.
 
+## nb3-image
+
+Generate and edit images through Google's **Nano Banana 3** (`gemini-nano-banana-3`). Everyday requests default to a single 1K PNG with automatic background; ask for transparency to get native alpha. Advanced workflows cover raster layers, object cutouts, hard masks, editable layered SVG with PNG previews, 2K/4K/8K upscaling, instance segmentation, depth maps, camera-space surface normals, 3D-styled views, video references, search grounding, follow-up sessions, and asynchronous batch jobs. Requires Node.js **22.20.0 or newer**, Gemini API model access, and billing for real requests.
+
+The skill lives at [skills/nb3-image](skills/nb3-image/SKILL.md). Install with:
+
+```sh
+npx skills@1.7.6 add steve-swanson/general-skills --skill nb3-image --global --agent codex
+```
+
+Invoke `$nb3-image`, for example: “Create a watercolor fox sticker with a transparent background,” or “Split this poster into registered layers.” The skill chooses the appropriate workflow and inspects the result. Depth/normal maps and rendered views are image assets, not exported 3D meshes.
+
+```sh
+node skills/nb3-image/scripts/nb3-image.mjs --help
+node skills/nb3-image/scripts/nb3-image.mjs generate --prompt "A watercolor fox" --background transparent --dry-run
+node skills/nb3-image/scripts/nb3-image.mjs layers --image poster.png --size 2K
+node skills/nb3-image/scripts/nb3-image.mjs normals --image object.png
+```
+
+Credential precedence: nonempty process `GEMINI_API_KEY`, explicit `--credentials-file`, then `~/.config/gemini/credentials.env` containing a `GEMINI_API_KEY` assignment. Credential files are parsed as data, never executed. Keep them outside the repository. Help/dry run need no key and perform no API requests. Output defaults to `./output/nb3-image`; verify it is ignored in the actual calling project or choose a protected output directory. The helper saves every returned image and interleaved text in an ordered metadata manifest, rejects redirects, and does not retry paid requests automatically. Search and server-side session storage are off by default. Batch submission returns a job ID; collect results after completion.
+
+Read [the workflow](skills/nb3-image/SKILL.md), [capabilities and limitations](skills/nb3-image/references/capabilities.md), [prompting recipes](skills/nb3-image/references/prompting.md), and [CLI/API usage](skills/nb3-image/references/cli.md). Unit tests use synthetic keys and mocked APIs; live feature quality and account access require separate checks.
+
 ## firecrawl
 
 Extract public website content through the connected **Studio Firecrawl MCP**. Supports single-page scraping, URL discovery, local-first web search, and bounded local crawls. Search uses SearXNG on Studio first and automatically falls back to Firecrawl Cloud on local failures or no usable results; fallback consumes Cloud account usage. Single-page scraping may also use Cloud fallback. Crawls are local only, limited to 50 pages and depth 3.

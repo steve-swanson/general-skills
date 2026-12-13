@@ -22,6 +22,8 @@ test('package can run offline without installing dependencies', async () => {
 test('local documentation links resolve within the package', async () => {
   for (const path of [
     'README.md', 'skills/gpt-image/SKILL.md', 'skills/vox-explainer/SKILL.md',
+    'skills/nb3-image/SKILL.md', 'skills/nb3-image/references/capabilities.md',
+    'skills/nb3-image/references/cli.md', 'skills/nb3-image/references/prompting.md',
     'skills/firecrawl/SKILL.md', 'skills/firecrawl/references/setup.md',
     'skills/vox-explainer/references/providers.md', 'skills/vox-explainer/references/production.md',
     'skills/vox-explainer/references/project-format.md', 'skills/vox-explainer/references/sources.md',
@@ -43,12 +45,13 @@ test('git ignores private output and credential paths but permits examples and s
   const ignored = [
     'output/gpt-image/image.png',
     'output/gpt-image/metadata.json',
+    'output/nb3-image/metadata.json',
     '.env',
     '.env.local',
     'local/credentials.env',
     'local/private.key',
   ];
-  const visible = ['.env.example', 'skills/gpt-image/SKILL.md', 'test/packaging.test.mjs'];
+  const visible = ['.env.example', 'skills/gpt-image/SKILL.md', 'skills/nb3-image/SKILL.md', 'test/packaging.test.mjs'];
   const result = spawnSync('git', ['check-ignore', '--no-index', '--stdin'], {
     cwd: fileURLToPath(root),
     input: [...ignored, ...visible].join('\n') + '\n',
